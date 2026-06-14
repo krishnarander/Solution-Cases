@@ -46,6 +46,9 @@
   .ctrl-head{display:flex;align-items:center;gap:10px;font-family:"Fraunces",serif;font-size:18px;font-weight:600;margin:0 0 10px}
   .ctrl-head .swatch{width:26px;height:5px;border-radius:3px;flex:none}
   .ctrl-head.orange .swatch{background:var(--orange)} .ctrl-head.yellow .swatch{background:#E9CE00}
+  .ctrl-head .eq{margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:16px;font-weight:600;
+    padding:3px 11px;border-radius:8px;background:#fff;border:1px solid var(--rule)}
+  .ctrl-head.orange .eq{color:#C2691A} .ctrl-head.yellow .eq{color:#8C7400}
   .srow{display:grid;grid-template-columns:78px 1fr 34px;align-items:center;gap:11px;margin:11px 0}
   .srow label{font-size:13px;color:var(--ink-soft)}
   .srow output{font-family:"JetBrains Mono",monospace;font-size:13.5px;font-weight:600;text-align:right}
@@ -89,12 +92,12 @@
 
   <div class="controls">
     <div class="ctrl">
-      <p class="ctrl-head orange"><span class="swatch"></span>Orange line</p>
+      <p class="ctrl-head orange"><span class="swatch"></span>Orange line<span class="eq" id="eqO"></span></p>
       <div class="srow"><label for="mO">slope</label><input type="range" id="mO" min="-3" max="3" step="0.5" value="-1" style="--thumb:var(--orange)"><output id="mOo"></output></div>
       <div class="srow"><label for="bO">y-intercept</label><input type="range" id="bO" min="-5" max="5" step="1" value="2" style="--thumb:var(--orange)"><output id="bOo"></output></div>
     </div>
     <div class="ctrl">
-      <p class="ctrl-head yellow"><span class="swatch"></span>Yellow line</p>
+      <p class="ctrl-head yellow"><span class="swatch"></span>Yellow line<span class="eq" id="eqY"></span></p>
       <div class="srow"><label for="mY">slope</label><input type="range" id="mY" min="-3" max="3" step="0.5" value="1.5" style="--thumb:#E9CE00"><output id="mYo"></output></div>
       <div class="srow"><label for="bY">y-intercept</label><input type="range" id="bY" min="-5" max="5" step="1" value="3" style="--thumb:#E9CE00"><output id="bYo"></output></div>
     </div>
@@ -106,6 +109,11 @@
   const NS="http://www.w3.org/2000/svg";
   const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;};
   const ORANGE='#EFA01E', YELLOW='#FFE000';
+  function fmtEq(m,b){
+    let ms=(m===1)?'x':(m===-1)?'-x':(m===0)?'':m+'x', eq='y = '+(m===0?'':ms);
+    if(b>0)eq+=(m===0?'':' + ')+b; else if(b<0)eq+=(m===0?'-'+Math.abs(b):' - '+Math.abs(b)); else if(m===0)eq+='0';
+    return eq;
+  }
   const X={min:-8,max:8}, Y={min:-5,max:5};
   const UNIT=42, VBW=800, VBH=520;
   const plotW=(X.max-X.min)*UNIT, plotH=(Y.max-Y.min)*UNIT;
@@ -214,6 +222,8 @@
     const mO=get('mO'),bO=get('bO'),mY=get('mY'),bY=get('bY');
     document.getElementById('mOo').textContent=mO; document.getElementById('bOo').textContent=bO;
     document.getElementById('mYo').textContent=mY; document.getElementById('bYo').textContent=bY;
+    document.getElementById('eqO').textContent=fmtEq(mO,bO);
+    document.getElementById('eqY').textContent=fmtEq(mY,bY);
     dyn.innerHTML=''; sol.innerHTML='';
     drawLine(mO,bO,ORANGE,'arrO');
     drawLine(mY,bY,YELLOW,'arrY');
