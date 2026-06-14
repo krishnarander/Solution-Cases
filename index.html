@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test Your Own Lines</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F1F2EE; --panel:#FBFBF8; --ink:#1B1A17; --ink-soft:#615F57; --ink-faint:#9C998E;
+    --rule:#DCDCD3;
+    --orange:#EFA01E; --yellow:#FFE000;
+    --gold:#D69412; --gold-soft:#FBEFCF; --gold-ink:#8a5e08;
+    --violet:#6A53C9; --violet-soft:#EAE5FA; --violet-ink:#4a3a9c;
+    --slate:#7C8794; --slate-soft:#E7EAEC; --slate-ink:#525c66;
+    --shadow:0 1px 2px rgba(27,26,23,.05),0 8px 26px rgba(27,26,23,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--paper);color:var(--ink);font-family:"Inter",system-ui,sans-serif;
+    line-height:1.5;-webkit-font-smoothing:antialiased;padding:clamp(16px,3vw,40px) clamp(14px,4vw,40px) 48px}
+  .wrap{max-width:860px;margin:0 auto}
+
+  .eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.2em;
+    text-transform:uppercase;color:var(--ink-faint);display:flex;align-items:center;gap:10px;margin:0 0 10px}
+  .eyebrow::before{content:"";width:24px;height:1px;background:#C9CABF}
+  h1{font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:clamp(24px,4vw,34px);line-height:1.06;margin:0 0 8px}
+  .lede{font-size:14.5px;color:var(--ink-soft);max-width:56ch;margin:0 0 22px}
+
+  /* dark graph screen */
+  .screen{
+    background:radial-gradient(ellipse 125% 125% at 50% 42%, #12506A 0%, #0C334480 60%, #082633 100%);
+    border-radius:18px;border:1.5px solid #2E6B80;
+    box-shadow:0 0 0 1px rgba(0,0,0,.18),0 16px 40px rgba(8,38,51,.28),inset 0 1px 0 rgba(255,255,255,.06);
+    padding:10px;margin-bottom:18px;position:relative;
+  }
+  .screen::before{content:"";position:absolute;inset:6px;border-radius:13px;border:1px solid rgba(120,170,190,.18);pointer-events:none}
+  svg.plane{display:block;width:100%;height:auto}
+
+  /* controls */
+  .controls{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+  @media(max-width:600px){.controls{grid-template-columns:1fr}}
+  .ctrl{background:var(--panel);border:1px solid var(--rule);border-radius:14px;box-shadow:var(--shadow);padding:16px 18px}
+  .ctrl-head{display:flex;align-items:center;gap:10px;font-family:"Fraunces",serif;font-size:18px;font-weight:600;margin:0 0 10px}
+  .ctrl-head .swatch{width:26px;height:5px;border-radius:3px;flex:none}
+  .ctrl-head.orange .swatch{background:var(--orange)} .ctrl-head.yellow .swatch{background:#E9CE00}
+  .srow{display:grid;grid-template-columns:78px 1fr 34px;align-items:center;gap:11px;margin:11px 0}
+  .srow label{font-size:13px;color:var(--ink-soft)}
+  .srow output{font-family:"JetBrains Mono",monospace;font-size:13.5px;font-weight:600;text-align:right}
+  input[type=range]{-webkit-appearance:none;appearance:none;height:4px;border-radius:3px;background:#C9CABF;outline:none;margin:0}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:19px;height:19px;border-radius:50%;
+    background:var(--thumb,#1B1A17);cursor:pointer;border:3px solid var(--panel);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+  input[type=range]::-moz-range-thumb{width:19px;height:19px;border-radius:50%;background:var(--thumb,#1B1A17);
+    cursor:pointer;border:3px solid var(--panel);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+  input[type=range]:focus-visible{box-shadow:0 0 0 3px rgba(46,107,128,.4)}
+
+  /* result */
+  .result{display:flex;align-items:center;gap:15px;padding:16px 18px;border-radius:14px;box-shadow:var(--shadow);border:1px solid var(--rule)}
+  .result .rc{font-family:"Fraunces",serif;font-weight:600;font-size:38px;line-height:1;flex:none}
+  .result .rt b{font-family:"Fraunces",serif;font-size:17px;font-weight:600;display:block;margin-bottom:1px}
+  .result .rt span{font-size:13.5px;color:var(--ink-soft)}
+  .r-one{background:var(--gold-soft)} .r-one .rc{color:var(--gold)}
+  .r-none{background:var(--slate-soft)} .r-none .rc{color:var(--slate)}
+  .r-inf{background:var(--violet-soft)} .r-inf .rc{color:var(--violet)}
+
+  /* on-graph solution badge — prominent */
+  .badge{position:absolute;top:16px;right:16px;z-index:3;display:flex;align-items:center;gap:11px;
+    padding:11px 21px;border-radius:40px;font-weight:700;font-size:19px;letter-spacing:-.01em;
+    box-shadow:0 6px 22px rgba(0,0,0,.3);transition:background .25s,box-shadow .25s}
+  .badge .icn{width:22px;height:22px;flex:none;display:block}
+  .badge .icn svg{width:100%;height:100%;display:block}
+  .badge.one{background:#F0A91F;color:#2A1B00;box-shadow:0 7px 24px rgba(240,169,31,.5)}
+  .badge.none{background:#7C8794;color:#fff;box-shadow:0 7px 24px rgba(124,135,148,.42)}
+  .badge.inf{background:#6A53C9;color:#fff;box-shadow:0 7px 24px rgba(106,83,201,.5)}
+  .badge.pop{animation:pop .36s cubic-bezier(.2,.8,.3,1.2)}
+  @keyframes pop{0%{transform:scale(.82);opacity:.35}60%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+  @media(max-width:480px){.badge{top:11px;right:11px;font-size:15px;padding:8px 15px;gap:8px}.badge .icn{width:18px;height:18px}}
+  @media(prefers-reduced-motion:reduce){.badge.pop{animation:none}*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="screen">
+    <div class="badge" id="badge"><span class="icn" id="badgeIcon"></span><span id="badgeText"></span></div>
+    <svg class="plane" id="plane" viewBox="0 0 800 520" role="img" aria-label="Coordinate plane with an orange line and a yellow line"></svg>
+  </div>
+
+  <div class="controls">
+    <div class="ctrl">
+      <p class="ctrl-head orange"><span class="swatch"></span>Orange line</p>
+      <div class="srow"><label for="mO">slope</label><input type="range" id="mO" min="-3" max="3" step="0.5" value="-1" style="--thumb:var(--orange)"><output id="mOo"></output></div>
+      <div class="srow"><label for="bO">y-intercept</label><input type="range" id="bO" min="-5" max="5" step="1" value="2" style="--thumb:var(--orange)"><output id="bOo"></output></div>
+    </div>
+    <div class="ctrl">
+      <p class="ctrl-head yellow"><span class="swatch"></span>Yellow line</p>
+      <div class="srow"><label for="mY">slope</label><input type="range" id="mY" min="-3" max="3" step="0.5" value="1.5" style="--thumb:#E9CE00"><output id="mYo"></output></div>
+      <div class="srow"><label for="bY">y-intercept</label><input type="range" id="bY" min="-5" max="5" step="1" value="3" style="--thumb:#E9CE00"><output id="bYo"></output></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const NS="http://www.w3.org/2000/svg";
+  const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;};
+  const ORANGE='#EFA01E', YELLOW='#FFE000';
+  const X={min:-8,max:8}, Y={min:-5,max:5};
+  const UNIT=42, VBW=800, VBH=520;
+  const plotW=(X.max-X.min)*UNIT, plotH=(Y.max-Y.min)*UNIT;
+  const offX=(VBW-plotW)/2, offY=(VBH-plotH)/2;
+  const sx=v=>offX+(v-X.min)*UNIT, sy=v=>offY+(Y.max-v)*UNIT;
+  const svg=document.getElementById('plane');
+
+  // defs: axis arrowheads (filled) + line arrowheads (open V) per colour
+  const defs=el('defs',{});
+  function axisMarker(id){
+    const m=el('marker',{id,markerWidth:14,markerHeight:14,refX:9,refY:6,orient:'auto-start-reverse',markerUnits:'userSpaceOnUse',viewBox:'0 0 14 12'});
+    m.appendChild(el('path',{d:'M1,1 L11,6 L1,11 Z',fill:'#90A1A8'}));
+    defs.appendChild(m);
+  }
+  function lineMarker(id,color){
+    const m=el('marker',{id,markerWidth:26,markerHeight:26,refX:17,refY:13,orient:'auto-start-reverse',markerUnits:'userSpaceOnUse',viewBox:'0 0 26 26'});
+    m.appendChild(el('path',{d:'M5,4 L18,13 L5,22',fill:'none',stroke:color,'stroke-width':3,'stroke-linecap':'round','stroke-linejoin':'round'}));
+    defs.appendChild(m);
+  }
+  axisMarker('ax');
+  lineMarker('arrO',ORANGE); lineMarker('arrY',YELLOW);
+  svg.appendChild(defs);
+
+  // grid
+  const grid=el('g',{});
+  for(let i=X.min;i<=X.max;i++) grid.appendChild(el('line',{x1:sx(i),y1:sy(Y.max),x2:sx(i),y2:sy(Y.min),
+    stroke:i===0?'transparent':'rgba(176,202,212,.15)','stroke-width':1}));
+  for(let j=Y.min;j<=Y.max;j++) grid.appendChild(el('line',{x1:sx(X.min),y1:sy(j),x2:sx(X.max),y2:sy(j),
+    stroke:j===0?'transparent':'rgba(176,202,212,.15)','stroke-width':1}));
+  svg.appendChild(grid);
+
+  // axes (extend slightly past plot for arrowheads)
+  const ext=18, axisColor='#90A1A8';
+  svg.appendChild(el('line',{x1:sx(X.min)-ext,y1:sy(0),x2:sx(X.max)+ext,y2:sy(0),stroke:axisColor,'stroke-width':2.5,
+    'marker-start':'url(#ax)','marker-end':'url(#ax)'}));
+  svg.appendChild(el('line',{x1:sx(0),y1:sy(Y.max)-ext,x2:sx(0),y2:sy(Y.min)+ext,stroke:axisColor,'stroke-width':2.5,
+    'marker-start':'url(#ax)','marker-end':'url(#ax)'}));
+
+  // axis labels (italic serif)
+  function label(x,y,txt,anchor){
+    const t=el('text',{x,y,'text-anchor':anchor||'middle','font-family':'Georgia, "Times New Roman", serif',
+      'font-style':'italic','font-size':22,fill:'#B6C2C7'}); t.textContent=txt; svg.appendChild(t);
+  }
+  label(sx(X.max)+ext+14, sy(0)+7, 'X','start');
+  label(sx(X.min)-ext-14, sy(0)+7, 'X′','end');
+  label(sx(0)+16, sy(Y.max)-ext-8, 'Y','start');
+  label(sx(0)+16, sy(Y.min)+ext+18, 'Y′','start');
+  label(sx(0)-16, sy(0)+22, 'O','middle');
+
+  // dynamic line layer + intersection layer (on top)
+  const dyn=el('g',{}); svg.appendChild(dyn);
+  const sol=el('g',{}); svg.appendChild(sol);
+
+  // clip a line y=mx+b to the plot rectangle -> two endpoints in math coords
+  function clipSegment(m,b){
+    const pts=[];
+    const within=(v,lo,hi)=>v>=lo-1e-9 && v<=hi+1e-9;
+    let y=m*X.min+b; if(within(y,Y.min,Y.max)) pts.push([X.min,y]);
+    y=m*X.max+b;     if(within(y,Y.min,Y.max)) pts.push([X.max,y]);
+    if(m!==0){
+      let x=(Y.max-b)/m; if(within(x,X.min,X.max)) pts.push([x,Y.max]);
+      x=(Y.min-b)/m;     if(within(x,X.min,X.max)) pts.push([x,Y.min]);
+    }
+    // dedupe close points
+    const uniq=[];
+    pts.forEach(p=>{ if(!uniq.some(q=>Math.abs(q[0]-p[0])<1e-6 && Math.abs(q[1]-p[1])<1e-6)) uniq.push(p); });
+    return uniq.slice(0,2);
+  }
+
+  function drawLine(m,b,color,markerId){
+    const seg=clipSegment(m,b);
+    if(seg.length<2) return;
+    const [p1,p2]=seg;
+    const x1=sx(p1[0]),y1=sy(p1[1]),x2=sx(p2[0]),y2=sy(p2[1]);
+    // soft glow underlay
+    dyn.appendChild(el('line',{x1,y1,x2,y2,stroke:color,'stroke-width':13,'stroke-linecap':'round',opacity:.18}));
+    // crisp line with double arrowheads
+    dyn.appendChild(el('line',{x1,y1,x2,y2,stroke:color,'stroke-width':5.5,'stroke-linecap':'round',
+      'marker-start':'url(#'+markerId+')','marker-end':'url(#'+markerId+')'}));
+  }
+
+  const ICON={
+    one:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 20L20 4M4 5L20 19"/></svg>',
+    none:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M2 15L15 2M9 22L22 9"/></svg>',
+    inf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M4 19L20 5"/></svg>'
+  };
+  const RES={
+    one:{key:'one', label:'One solution'},
+    none:{key:'none', label:'No solution'},
+    inf:{key:'inf', label:'Infinitely many solutions'}
+  };
+
+  function drawIntersection(mO,bO,mY,bY){
+    const ix=(bY-bO)/(mO-mY), iy=mO*ix+bO;
+    if(ix<X.min||ix>X.max||iy<Y.min||iy>Y.max) return;
+    const cx=sx(ix), cy=sy(iy);
+    sol.appendChild(el('circle',{cx,cy,r:14,fill:'#FFC24D','fill-opacity':.22}));   // glow
+    sol.appendChild(el('circle',{cx,cy,r:6.5,fill:'#FFCF66',stroke:'#FFFFFF','stroke-width':2.2})); // core
+  }
+
+  const badge=document.getElementById('badge'), badgeText=document.getElementById('badgeText'),
+        badgeIcon=document.getElementById('badgeIcon');
+  let lastKey=null;
+  const get=id=>+document.getElementById(id).value;
+  function update(){
+    const mO=get('mO'),bO=get('bO'),mY=get('mY'),bY=get('bY');
+    document.getElementById('mOo').textContent=mO; document.getElementById('bOo').textContent=bO;
+    document.getElementById('mYo').textContent=mY; document.getElementById('bYo').textContent=bY;
+    dyn.innerHTML=''; sol.innerHTML='';
+    drawLine(mO,bO,ORANGE,'arrO');
+    drawLine(mY,bY,YELLOW,'arrY');
+    let r = (mO!==mY)?RES.one : (bO!==bY)?RES.none : RES.inf;
+    if(r.key==='one') drawIntersection(mO,bO,mY,bY);
+    const changed = r.key!==lastKey;
+    badge.className='badge '+r.key+(changed?' pop':'');
+    badgeIcon.innerHTML=ICON[r.key];
+    badgeText.textContent=r.label;
+    lastKey=r.key;
+  }
+  ['mO','bO','mY','bY'].forEach(id=>document.getElementById(id).addEventListener('input',update));
+  update();
+})();
+</script>
+</body>
+</html>
